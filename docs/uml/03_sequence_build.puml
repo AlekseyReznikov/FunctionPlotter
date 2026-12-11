@@ -1,0 +1,65 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam dpi 160
+skinparam shadowing false
+skinparam monochrome false
+skinparam ArrowColor #333333
+skinparam BackgroundColor white
+skinparam sequenceParticipantBackgroundColor #EEF4FC
+skinparam sequenceLifeLineBorderColor #888888
+autonumber
+actor Користувач as U
+participant "MainWindow" as MW
+participant "ExpressionParser" as EP
+participant "Tokenizer" as TK
+participant "CompiledExpression" as CE
+participant "FunctionAnalyzer" as FA
+participant "PlotCanvas" as PC
+participant "FunctionSampler" as FS
+
+U -> MW : вводить формулу, натискає Enter
+activate MW
+MW -> EP : TryParse(text)
+activate EP
+EP -> TK : Tokenize(text)
+activate TK
+TK --> EP : лексеми
+deactivate TK
+EP -> EP : InsertImplicitMultiplication()
+EP -> EP : ToReversePolishNotation()
+EP -> CE : FromRpn(source, rpn)
+activate CE
+CE --> EP : скомпільований вираз
+deactivate CE
+EP --> MW : true, expression
+deactivate EP
+
+alt синтаксична помилка
+  MW --> U : повідомлення з позицією помилки
+else формула коректна
+  MW -> MW : new PlotFunction(expression, колір)\n_functions.Add(...)
+  MW -> FA : Analyze(f, Xmin, Xmax)
+  activate FA
+  FA -> FA : FindExtrema() — сітка + золотий переріз
+  FA -> FA : FindRoots() — сітка + бісекція
+  FA -> FA : DetermineParity()
+  FA --> MW : AnalysisResult
+  deactivate FA
+  MW -> MW : заповнення таблиці точок
+  MW -> PC : Markers = ...; Redraw()
+  activate PC
+  PC -> PC : OnRender(): сітка, осі
+  PC -> FS : Sample(f.Evaluate, Xmin, Xmax, n, ySpan)
+  activate FS
+  loop для кожного вузла x
+    FS -> CE : Evaluate(x)
+    CE --> FS : y
+  end
+  FS --> PC : неперервні сегменти
+  deactivate FS
+  PC -> PC : StreamGeometry → DrawGeometry\nпозначки точок
+  PC --> U : графік і характерні точки
+  deactivate PC
+end
+deactivate MW
+@enduml

@@ -1,0 +1,32 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam dpi 160
+skinparam shadowing false
+skinparam monochrome false
+skinparam ArrowColor #333333
+skinparam BackgroundColor white
+skinparam activityBackgroundColor #F4FBF4
+skinparam activityBorderColor #2E7D32
+start
+:Вхід: f(x), відрізок [a; b], N = 4000;
+:h = (b − a) / N;  x0 = a;  f0 = f(a);
+repeat
+  :x1 = x0 + h;  f1 = f(x1);
+  if (f0 і f1 скінченні?) then (так)
+    if (f0 = 0?) then (так)
+      :Додати x0 до коренів;
+    elseif (знаки f0 і f1 різні?) then (так)
+      :Метод бісекції на [x0; x1]\n→ r;
+      if (|f(r)| ≤ ε·(1 + max(|f0|, |f1|))?) then (так)
+        :Додати r до коренів\n(без дублікатів);
+      else (ні — це полюс)
+      endif
+    endif
+  endif
+  :x0 = x1;  f0 = f1;
+repeat while (x0 < b?) is (так)
+->ні;
+:Додати корені парної кратності:\nекстремуми з |y| < 10⁻⁷;
+:Вихід: упорядкований список коренів;
+stop
+@enduml

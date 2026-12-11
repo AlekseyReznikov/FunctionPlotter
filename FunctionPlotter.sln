@@ -1,0 +1,34 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FunctionPlotter.App", "src\FunctionPlotter.App\FunctionPlotter.App.csproj", "{66C5BC69-C643-5705-89AD-0EFA7A97E83E}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FunctionPlotter.Core", "src\FunctionPlotter.Core\FunctionPlotter.Core.csproj", "{EBE78A24-036C-5B5D-9BB4-6CF87FD2FEC0}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FunctionPlotter.Tests", "tests\FunctionPlotter.Tests\FunctionPlotter.Tests.csproj", "{C5BC2E08-021D-5B23-B79C-10866467D820}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{EBE78A24-036C-5B5D-9BB4-6CF87FD2FEC0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EBE78A24-036C-5B5D-9BB4-6CF87FD2FEC0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EBE78A24-036C-5B5D-9BB4-6CF87FD2FEC0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EBE78A24-036C-5B5D-9BB4-6CF87FD2FEC0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{66C5BC69-C643-5705-89AD-0EFA7A97E83E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{66C5BC69-C643-5705-89AD-0EFA7A97E83E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{66C5BC69-C643-5705-89AD-0EFA7A97E83E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{66C5BC69-C643-5705-89AD-0EFA7A97E83E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C5BC2E08-021D-5B23-B79C-10866467D820}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C5BC2E08-021D-5B23-B79C-10866467D820}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C5BC2E08-021D-5B23-B79C-10866467D820}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C5BC2E08-021D-5B23-B79C-10866467D820}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

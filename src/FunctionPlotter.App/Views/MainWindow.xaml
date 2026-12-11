@@ -1,0 +1,202 @@
+<Window x:Class="FunctionPlotter.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:FunctionPlotter.App.Controls"
+        Title="Побудова графіків функцій — навчальна програма"
+        Width="1200" Height="780" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" FontSize="13">
+
+    <Window.InputBindings>
+        <KeyBinding Key="F1" Command="Help" />
+    </Window.InputBindings>
+    <Window.CommandBindings>
+        <CommandBinding Command="Help" Executed="OnHelpExecuted" />
+    </Window.CommandBindings>
+
+    <DockPanel>
+        <!-- Головне меню -->
+        <Menu DockPanel.Dock="Top" Padding="2">
+            <MenuItem Header="_Файл">
+                <MenuItem Header="_Зберегти графік як PNG…" Click="OnExportPngClick" InputGestureText="Ctrl+S" />
+                <MenuItem Header="Зберегти _таблицю точок (CSV)…" Click="OnExportCsvClick" />
+                <Separator />
+                <MenuItem Header="_Вихід" Click="OnExitClick" InputGestureText="Alt+F4" />
+            </MenuItem>
+            <MenuItem Header="_Вигляд">
+                <MenuItem x:Name="GridMenuItem" Header="Координатна _сітка" IsCheckable="True" IsChecked="True"
+                          Click="OnViewOptionChanged" />
+                <MenuItem x:Name="MarkersMenuItem" Header="Характерні _точки на графіку" IsCheckable="True"
+                          IsChecked="True" Click="OnViewOptionChanged" />
+                <MenuItem x:Name="IntersectionsMenuItem" Header="Шукати _перетини графіків" IsCheckable="True"
+                          IsChecked="True" Click="OnViewOptionChanged" />
+                <Separator />
+                <MenuItem Header="_Наблизити" Click="OnZoomInClick" InputGestureText="+" />
+                <MenuItem Header="_Віддалити" Click="OnZoomOutClick" InputGestureText="−" />
+                <MenuItem Header="Однаковий _масштаб осей" Click="OnEqualScaleClick" />
+                <MenuItem Header="_Початковий вигляд" Click="OnResetViewClick" InputGestureText="Home" />
+            </MenuItem>
+            <MenuItem x:Name="ExamplesMenu" Header="_Приклади" />
+            <MenuItem Header="_Довідка">
+                <MenuItem Header="_Синтаксис формул і теорія" Command="Help" InputGestureText="F1" />
+                <MenuItem Header="_Про програму" Click="OnAboutClick" />
+            </MenuItem>
+        </Menu>
+
+        <!-- Рядок стану -->
+        <StatusBar DockPanel.Dock="Bottom" Padding="4,0">
+            <StatusBarItem>
+                <TextBlock x:Name="CursorText" Text="x = —; y = —" MinWidth="220" />
+            </StatusBarItem>
+            <Separator />
+            <StatusBarItem>
+                <TextBlock x:Name="RangeText" MinWidth="320" />
+            </StatusBarItem>
+            <Separator />
+            <StatusBarItem>
+                <TextBlock x:Name="StatusText" Text="Готово" />
+            </StatusBarItem>
+        </StatusBar>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340" MinWidth="280" />
+                <ColumnDefinition Width="5" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Ліва панель керування -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Background="#FAFAFA">
+                <StackPanel Margin="10">
+
+                    <GroupBox Header="Нова функція">
+                        <StackPanel>
+                            <DockPanel>
+                                <TextBlock Text="y = " VerticalAlignment="Center" FontWeight="SemiBold" FontSize="15" />
+                                <TextBox x:Name="FormulaBox" FontFamily="Consolas" FontSize="15" Padding="3"
+                                         TextChanged="OnFormulaTextChanged" KeyDown="OnFormulaKeyDown"
+                                         ToolTip="Наприклад: x^2 - 4, sin(x)/x, 2x^3 - 3x + 1" />
+                            </DockPanel>
+                            <TextBlock x:Name="FormulaError" Style="{StaticResource ErrorText}" Visibility="Collapsed" />
+                            <TextBlock x:Name="FormulaRpn" Style="{StaticResource HintText}" Margin="0,4,0,0"
+                                       Visibility="Collapsed" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button x:Name="AddButton" Content="Побудувати" Click="OnAddClick" IsDefault="False"
+                                        FontWeight="SemiBold" />
+                                <Button Content="Очистити все" Click="OnClearClick" />
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource HintText}" Margin="0,6,0,0"
+                                       Text="Enter — побудувати. Множення можна пропускати: 2x, 3sin(x). Довідка — F1." />
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="Графіки">
+                        <StackPanel>
+                            <TextBlock x:Name="NoFunctionsText" Style="{StaticResource HintText}"
+                                       Text="Ще немає жодного графіка. Введіть формулу або оберіть меню «Приклади»." />
+                            <ItemsControl x:Name="FunctionsList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,2">
+                                            <Button DockPanel.Dock="Right" Content="✕" Padding="6,0" Margin="4,0,0,0"
+                                                    ToolTip="Видалити графік" Click="OnRemoveFunctionClick" />
+                                            <Button DockPanel.Dock="Right" Content="✎" Padding="6,0" Margin="4,0,0,0"
+                                                    ToolTip="Редагувати формулу" Click="OnEditFunctionClick" />
+                                            <CheckBox IsChecked="{Binding IsVisible}" VerticalAlignment="Center"
+                                                      ToolTip="Показати / сховати" Click="OnVisibilityChanged" />
+                                            <Rectangle Width="18" Height="4" Fill="{Binding Brush}" Margin="4,0,6,0"
+                                                       VerticalAlignment="Center" RadiusX="2" RadiusY="2" />
+                                            <TextBlock Text="{Binding DisplayName}" FontFamily="Consolas"
+                                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding DisplayName}" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="Межі видимої області">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition />
+                                    <RowDefinition />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="x від" VerticalAlignment="Center" Margin="0,0,6,4" />
+                                <TextBox x:Name="XMinBox" Grid.Column="1" Margin="0,0,8,4" KeyDown="OnRangeKeyDown" />
+                                <TextBlock Text="до" Grid.Column="2" VerticalAlignment="Center" Margin="0,0,6,4" />
+                                <TextBox x:Name="XMaxBox" Grid.Column="3" Margin="0,0,0,4" KeyDown="OnRangeKeyDown" />
+                                <TextBlock Text="y від" Grid.Row="1" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBox x:Name="YMinBox" Grid.Row="1" Grid.Column="1" Margin="0,0,8,0"
+                                         KeyDown="OnRangeKeyDown" />
+                                <TextBlock Text="до" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center"
+                                           Margin="0,0,6,0" />
+                                <TextBox x:Name="YMaxBox" Grid.Row="1" Grid.Column="3" KeyDown="OnRangeKeyDown" />
+                            </Grid>
+                            <TextBlock x:Name="RangeError" Style="{StaticResource ErrorText}" Visibility="Collapsed" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="Застосувати" Click="OnApplyRangeClick" />
+                                <Button Content="Скинути" Click="OnResetViewClick" />
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource HintText}" Margin="0,6,0,0"
+                                       Text="Коліщатко миші — масштаб, перетягування — зсув, подвійний клік — початковий вигляд. Можна вводити pi, -2pi тощо." />
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="Властивості функцій">
+                        <TextBlock x:Name="PropertiesText" TextWrapping="Wrap" Style="{StaticResource HintText}"
+                                   FontSize="12" Text="—" />
+                    </GroupBox>
+                </StackPanel>
+            </ScrollViewer>
+
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="#E0E0E0" />
+
+            <!-- Права частина: графік і таблиця характерних точок -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="200" />
+                    <RowDefinition Height="5" />
+                    <RowDefinition Height="200" MinHeight="80" />
+                </Grid.RowDefinitions>
+
+                <Border BorderBrush="#BDBDBD" BorderThickness="1" Margin="6">
+                    <controls:PlotCanvas x:Name="Plot" />
+                </Border>
+
+                <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" Background="#E0E0E0" />
+
+                <DockPanel Grid.Row="2" Margin="6">
+                    <TextBlock DockPanel.Dock="Top" FontWeight="SemiBold" Margin="0,0,0,4"
+                               Text="Характерні точки у видимій області (клацніть рядок, щоб показати точку на графіку)" />
+                    <ListView x:Name="PointsList" SelectionChanged="OnPointSelected">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Функція" Width="230">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="9" Height="9" Fill="{Binding Brush}" Margin="0,0,6,0" />
+                                                <TextBlock Text="{Binding FunctionName}" FontFamily="Consolas" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Тип точки" Width="140" DisplayMemberBinding="{Binding Kind}" />
+                                <GridViewColumn Header="x" Width="110" DisplayMemberBinding="{Binding X}" />
+                                <GridViewColumn Header="y" Width="110" DisplayMemberBinding="{Binding Y}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </DockPanel>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

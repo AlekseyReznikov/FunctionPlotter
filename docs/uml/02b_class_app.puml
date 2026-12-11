@@ -1,0 +1,87 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam dpi 150
+skinparam shadowing false
+skinparam monochrome false
+skinparam ArrowColor #333333
+skinparam BackgroundColor white
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FBFBFB
+skinparam classBorderColor #555555
+skinparam packageStyle rectangle
+hide empty members
+
+package "FunctionPlotter.App (WPF)" #FCF3FA {
+  class MainWindow {
+    -_functions : ObservableCollection<PlotFunction>
+    -_points : ObservableCollection<PointRow>
+    -_analysisTimer : DispatcherTimer
+    -AddOrUpdateFunction()
+    -RunAnalysis()
+    -ApplyRange()
+    -OnExportPngClick()
+    -OnPointSelected()
+  }
+  class PlotCanvas {
+    +Viewport : Viewport
+    +Functions : IReadOnlyList<PlotFunction>
+    +Markers : IReadOnlyList<PlotMarker>
+    +SelectedMarker : PlotMarker?
+    #OnRender(dc)
+    #OnMouseWheel(e)
+    #OnMouseMove(e)
+    +ResetView()
+    +CursorMoved : event
+    +ViewportChanged : event
+    +MarkerClicked : event
+  }
+  class PlotFunction {
+    +Expression : CompiledExpression
+    +Color : Color
+    +IsVisible : bool
+    +DisplayName : string
+    +Evaluate(x) : double
+  }
+  class PlotMarker <<record>> {
+    +Point : CharacteristicPoint
+    +Function : PlotFunction
+  }
+  class PointRow {
+    +FunctionName : string
+    +Kind : string
+    +X : string
+    +Y : string
+  }
+  class HelpWindow
+  class "Canvas" as WpfCanvas
+  class "Window" as WpfWindow
+}
+
+package "FunctionPlotter.Core" #F3F8FF {
+  class ExpressionParser <<static>>
+  class CompiledExpression
+  class FunctionAnalyzer <<static>>
+  class CharacteristicPoint <<record>>
+  class Viewport
+  class FunctionSampler <<static>>
+  class AxisTicks <<static>>
+}
+WpfCanvas <|-- PlotCanvas
+WpfWindow <|-- MainWindow
+WpfWindow <|-- HelpWindow
+MainWindow *-- "1" PlotCanvas
+MainWindow "1" o-- "0..10" PlotFunction
+MainWindow o-- "*" PointRow
+MainWindow ..> ExpressionParser
+MainWindow ..> FunctionAnalyzer
+MainWindow ..> HelpWindow
+PlotCanvas *-- "1" Viewport
+PlotCanvas ..> FunctionSampler
+PlotCanvas ..> AxisTicks
+PlotCanvas o-- "*" PlotMarker
+PlotMarker --> CharacteristicPoint
+PlotMarker --> PlotFunction
+PointRow --> PlotFunction
+PointRow --> CharacteristicPoint
+PlotFunction --> CompiledExpression
+@enduml

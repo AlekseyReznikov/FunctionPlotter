@@ -1,0 +1,146 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam dpi 160
+skinparam shadowing false
+skinparam monochrome false
+skinparam ArrowColor #333333
+skinparam BackgroundColor white
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FBFBFB
+skinparam classBorderColor #555555
+skinparam packageStyle rectangle
+hide empty members
+
+package "FunctionPlotter.Core.Parsing" #F3F8FF {
+  enum TokenType {
+  Number
+  Variable
+  Constant
+  Function
+  Operator
+  LeftParen
+  RightParen
+}
+  class Token <<record>> {
+    +Type : TokenType
+    +Text : string
+    +Position : int
+    +Value : double
+  }
+  class Tokenizer <<static>> {
+    +Tokenize(input : string) : IReadOnlyList<Token>
+    -ReadNumber(s, ref i) : Token
+    -ReadIdentifier(s, ref i) : Token
+  }
+  class ExpressionParser <<static>> {
+    +Parse(source : string) : CompiledExpression
+    +TryParse(source, out expr, out error) : bool
+    ~InsertImplicitMultiplication(tokens) : List<Token>
+    ~ToReversePolishNotation(tokens, len) : List<Token>
+    ~Precedence(op : string) : int
+  }
+  class CompiledExpression {
+    -_program : Instruction[]
+    -_maxStackDepth : int
+    +Source : string
+    +Rpn : IReadOnlyList<Token>
+    +RpnText : string
+    +DependsOnX : bool
+    +Evaluate(x : double) : double
+    +{static} PowerReal(a, b) : double
+  }
+  class MathFunctions <<static>> {
+    +FunctionNames : IReadOnlyList<string>
+    +TryGetFunction(name, out f) : bool
+    +TryGetConstant(name, out v) : bool
+  }
+  class ParseException {
+    +Position : int
+    +UserMessage : string
+  }
+}
+
+package "FunctionPlotter.Core.Numerics" #F4FBF4 {
+  class NumericMethods <<static>> {
+    +Derivative(f, x) : double
+    +Bisection(f, a, b, fa) : double
+    +GoldenSectionMinimum(f, a, b) : double
+    +HasDiscontinuity(f, x1, x2, y1, y2) : bool
+  }
+  class FunctionAnalyzer <<static>> {
+    +Analyze(f, a, b) : AnalysisResult
+    +FindRoots(f, a, b) : IReadOnlyList<double>
+    +FindExtrema(f, a, b) : IReadOnlyList<CharacteristicPoint>
+    +FindIntersections(f, g, a, b) : IReadOnlyList<CharacteristicPoint>
+    +DetermineParity(f, r) : Parity
+  }
+  class AnalysisResult {
+    +Roots, Minima, Maxima
+    +YIntercept : CharacteristicPoint?
+    +Parity : Parity
+    +AllPoints : IReadOnlyList<CharacteristicPoint>
+  }
+  class CharacteristicPoint <<record>> {
+    +Kind : PointKind
+    +X : double
+    +Y : double
+    +KindName : string
+  }
+  enum PointKind {
+  Root
+  Minimum
+  Maximum
+  YIntercept
+  Intersection
+}
+  enum Parity {
+  Unknown
+  Even
+  Odd
+  Neither
+}
+}
+
+package "FunctionPlotter.Core.Plotting" #FFF8F0 {
+  class Viewport {
+    +XMin, XMax, YMin, YMax : double
+    +PixelWidth, PixelHeight : double
+    +ToScreenX(x), ToScreenY(y) : double
+    +ToWorldX(sx), ToWorldY(sy) : double
+    +Zoom(factor, sx, sy) : bool
+    +Pan(dx, dy) : bool
+    +Resize(w, h)
+    +MakeEqualScale()
+    +{static} Validate(...) : string?
+    +Changed : event
+  }
+  class FunctionSampler <<static>> {
+    +Sample(f, xMin, xMax, n, ySpan) : segments
+  }
+  class AxisTicks <<static>> {
+    +NiceStep(span, count) : double
+    +Ticks(min, max, step)
+    +Format(value, step) : string
+  }
+  class PlotPoint <<struct>> {
+  +X : double
+  +Y : double
+}
+}
+
+Tokenizer ..> Token : створює
+Token --> TokenType
+ExpressionParser ..> Tokenizer : використовує
+ExpressionParser ..> CompiledExpression : створює
+ExpressionParser ..> ParseException : кидає
+CompiledExpression ..> MathFunctions
+Tokenizer ..> MathFunctions
+FunctionAnalyzer ..> NumericMethods
+FunctionAnalyzer ..> AnalysisResult : створює
+AnalysisResult "1" o-- "*" CharacteristicPoint
+CharacteristicPoint --> PointKind
+AnalysisResult --> Parity
+FunctionSampler ..> NumericMethods
+FunctionSampler ..> PlotPoint
+
+@enduml

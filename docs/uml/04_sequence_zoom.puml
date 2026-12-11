@@ -1,0 +1,41 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam dpi 160
+skinparam shadowing false
+skinparam monochrome false
+skinparam ArrowColor #333333
+skinparam BackgroundColor white
+skinparam sequenceParticipantBackgroundColor #EEF4FC
+skinparam sequenceLifeLineBorderColor #888888
+autonumber
+actor Користувач as U
+participant "PlotCanvas" as PC
+participant "Viewport" as VP
+participant "MainWindow" as MW
+participant "DispatcherTimer" as T
+participant "FunctionAnalyzer" as FA
+
+U -> PC : прокручує коліщатко миші
+activate PC
+PC -> VP : Zoom(0.8, курсор.X, курсор.Y)
+activate VP
+VP -> VP : Validate(нові межі)
+VP --> PC : подія Changed
+deactivate VP
+PC -> PC : InvalidateVisual() → OnRender()
+PC -> MW : подія ViewportChanged
+activate MW
+MW -> MW : UpdateRangeDisplay()
+MW -> T : Stop(); Start() (250 мс)
+deactivate MW
+PC --> U : перемальований графік
+deactivate PC
+... користувач перестав прокручувати (250 мс) ...
+T -> MW : Tick
+activate MW
+MW -> FA : Analyze(f, нові Xmin, Xmax)
+FA --> MW : AnalysisResult
+MW -> PC : Markers = ...; Redraw()
+MW --> U : оновлена таблиця точок
+deactivate MW
+@enduml

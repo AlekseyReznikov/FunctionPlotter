@@ -1,0 +1,83 @@
+<Window x:Class="FunctionPlotter.App.Views.HelpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Довідка — синтаксис формул і теорія"
+        Width="720" Height="680" MinWidth="480" MinHeight="400"
+        WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" ShowInTaskbar="False">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10">
+            <Button Content="Закрити" IsCancel="True" IsDefault="True" Padding="16,4" Click="OnCloseClick" />
+        </StackPanel>
+        <TabControl Margin="10,10,10,0">
+            <TabItem Header="Синтаксис формул">
+                <FlowDocumentScrollViewer VerticalScrollBarVisibility="Auto">
+                    <FlowDocument FontFamily="Segoe UI" FontSize="13" PagePadding="12">
+                        <Paragraph FontSize="17" FontWeight="SemiBold">Як записувати формули</Paragraph>
+                        <Paragraph>
+                            Формула задає функцію y = f(x) однієї змінної <Bold>x</Bold>. Регістр літер не має значення,
+                            пробіли ігноруються. Десятковий роздільник — крапка або кома: 2.5 або 2,5.
+                        </Paragraph>
+                        <List MarkerStyle="Disc" Margin="0,4,0,0">
+                            <ListItem><Paragraph><Run FontFamily="Consolas" FontWeight="SemiBold">+  -  *  /</Run> — додавання, віднімання, множення, ділення</Paragraph></ListItem>
+                            <ListItem><Paragraph><Run FontFamily="Consolas" FontWeight="SemiBold">x^2,  2^-x</Run> — піднесення до степеня (правоасоціативне: 2^3^2 = 2^9)</Paragraph></ListItem>
+                            <ListItem><Paragraph><Run FontFamily="Consolas" FontWeight="SemiBold">2x,  3(x+1),  2sin(x)</Run> — знак множення можна пропускати</Paragraph></ListItem>
+                            <ListItem><Paragraph><Run FontFamily="Consolas" FontWeight="SemiBold">pi (π),  e</Run> — константи π ≈ 3,14159 та e ≈ 2,71828</Paragraph></ListItem>
+                            <ListItem><Paragraph><Run FontFamily="Consolas" FontWeight="SemiBold">sin cos tan (tg) cot (ctg)</Run> — тригонометричні функції (аргумент у радіанах)</Paragraph></ListItem>
+                            <ListItem><Paragraph><Run FontFamily="Consolas" FontWeight="SemiBold">asin acos atan (arcsin, arctg…)</Run> — обернені тригонометричні функції</Paragraph></ListItem>
+                            <ListItem><Paragraph><Run FontFamily="Consolas" FontWeight="SemiBold">sinh cosh tanh</Run> — гіперболічні функції</Paragraph></ListItem>
+                            <ListItem><Paragraph><Run FontFamily="Consolas" FontWeight="SemiBold">sqrt cbrt abs</Run> — квадратний корінь, кубічний корінь, модуль</Paragraph></ListItem>
+                            <ListItem><Paragraph><Run FontFamily="Consolas" FontWeight="SemiBold">ln  lg (log)  log2  exp</Run> — натуральний, десятковий, двійковий логарифми; eˣ</Paragraph></ListItem>
+                            <ListItem><Paragraph><Run FontFamily="Consolas" FontWeight="SemiBold">sign floor ceil round</Run> — знак числа, ціла частина вниз/вгору, округлення</Paragraph></ListItem>
+                        </List>
+                        <Paragraph FontSize="15" FontWeight="SemiBold" Margin="0,14,0,4">Приклади</Paragraph>
+                        <List>
+                            <ListItem><Paragraph FontFamily="Consolas">x^2 - 2x - 3</Paragraph></ListItem>
+                            <ListItem><Paragraph FontFamily="Consolas">(x^2 - 1)/(x^2 - 4)</Paragraph></ListItem>
+                            <ListItem><Paragraph FontFamily="Consolas">exp(-x/5)*sin(2x)</Paragraph></ListItem>
+                            <ListItem><Paragraph FontFamily="Consolas">x^(1/3)  — для від'ємних x теж визначено</Paragraph></ListItem>
+                        </List>
+                        <Paragraph FontSize="15" FontWeight="SemiBold" Margin="0,14,0,4">Керування графіком</Paragraph>
+                        <List>
+                            <ListItem><Paragraph>Коліщатко миші — наблизити/віддалити відносно курсора.</Paragraph></ListItem>
+                            <ListItem><Paragraph>Перетягування лівою кнопкою — зсув координатної площини.</Paragraph></ListItem>
+                            <ListItem><Paragraph>Подвійний клік або Home — початковий вигляд.</Paragraph></ListItem>
+                            <ListItem><Paragraph>Клавіші + та − — масштаб; стрілки — зсув.</Paragraph></ListItem>
+                            <ListItem><Paragraph>Клік по позначці точки — її координати; Ctrl+S — зберегти графік у PNG.</Paragraph></ListItem>
+                        </List>
+                    </FlowDocument>
+                </FlowDocumentScrollViewer>
+            </TabItem>
+            <TabItem Header="Дослідження функції">
+                <FlowDocumentScrollViewer VerticalScrollBarVisibility="Auto">
+                    <FlowDocument FontFamily="Segoe UI" FontSize="13" PagePadding="12">
+                        <Paragraph FontSize="17" FontWeight="SemiBold">Загальна схема дослідження функції</Paragraph>
+                        <List MarkerStyle="Decimal">
+                            <ListItem><Paragraph><Bold>Область визначення</Bold> D(f) — усі x, для яких вираз має зміст.
+                                Наприклад, для ln(x): x &gt; 0; для 1/x: x ≠ 0. Поза D(f) графік не будується.</Paragraph></ListItem>
+                            <ListItem><Paragraph><Bold>Парність.</Bold> Функція парна, якщо f(−x) = f(x) (графік симетричний відносно Oy),
+                                і непарна, якщо f(−x) = −f(x) (симетрія відносно початку координат).</Paragraph></ListItem>
+                            <ListItem><Paragraph><Bold>Нулі функції</Bold> — значення x, при яких f(x) = 0 (точки перетину графіка з віссю Ox).
+                                Програма знаходить їх методом бісекції.</Paragraph></ListItem>
+                            <ListItem><Paragraph><Bold>Точка перетину з віссю Oy</Bold> — (0; f(0)), якщо 0 ∈ D(f).</Paragraph></ListItem>
+                            <ListItem><Paragraph><Bold>Екстремуми.</Bold> Точка x₀ — точка максимуму (мінімуму), якщо поблизу неї
+                                f(x) ≤ f(x₀) (f(x) ≥ f(x₀)). У точці екстремуму диференційовної функції f′(x₀) = 0.
+                                Програма уточнює екстремуми методом золотого перетину.</Paragraph></ListItem>
+                            <ListItem><Paragraph><Bold>Точки розриву та асимптоти.</Bold> Біля точки розриву другого роду (наприклад, x = 0 для 1/x)
+                                значення функції необмежено зростають — графік має вертикальну асимптоту.</Paragraph></ListItem>
+                        </List>
+                        <Paragraph FontSize="15" FontWeight="SemiBold" Margin="0,14,0,4">Позначення на графіку</Paragraph>
+                        <List>
+                            <ListItem><Paragraph>● коло — нуль функції або перетин з віссю Oy;</Paragraph></ListItem>
+                            <ListItem><Paragraph>▲ трикутник вершиною вгору — максимум, ▼ вершиною вниз — мінімум;</Paragraph></ListItem>
+                            <ListItem><Paragraph>■ чорний квадрат — точка перетину двох графіків.</Paragraph></ListItem>
+                        </List>
+                        <Paragraph Foreground="#616161">
+                            Точки шукаються чисельно лише на видимому відрізку [Xmin; Xmax], тому для дослідження
+                            іншої ділянки графіка змістіть або змініть масштаб.
+                        </Paragraph>
+                    </FlowDocument>
+                </FlowDocumentScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

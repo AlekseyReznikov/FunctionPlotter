@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>FunctionPlotter.App</RootNamespace>
+    <AssemblyName>FunctionPlotter</AssemblyName>
+    <Product>Побудова графіків функцій</Product>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FunctionPlotter.Core\FunctionPlotter.Core.csproj" />
+  </ItemGroup>
+
+</Project>
